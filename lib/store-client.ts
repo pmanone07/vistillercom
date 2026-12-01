@@ -74,7 +74,15 @@ async function load(platform: NativePlatform, orgId: string) {
     const { Purchases, LOG_LEVEL } = await import("@revenuecat/purchases-capacitor");
     try {
       await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
-      await Purchases.setLogHandler((level, message) => diag(`RC ${level} ${message}`));
+      // iOS-tillegget sender ett objekt ({ logLevel, message }), ikke to argumenter som typene sier.
+      await Purchases.setLogHandler(((first: unknown, second?: unknown) => {
+        if (first && typeof first === "object") {
+          const log = first as { logLevel?: unknown; message?: unknown };
+          diag(`RC ${String(log.logLevel ?? "")} ${typeof log.message === "string" ? log.message : JSON.stringify(first)}`);
+        } else {
+          diag(`RC ${String(first)} ${String(second)}`);
+        }
+      }) as Parameters<typeof Purchases.setLogHandler>[0]);
     } catch (err) {
       diag(`setLogHandler feilet ${describe(err)}`);
     }
