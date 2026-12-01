@@ -5,6 +5,7 @@ import { LegalPage, Section } from "@/components/legal-page";
 import { buttonVariants } from "@/components/ui/button";
 import { CONTACT_EMAIL, deletionMailto } from "@/lib/legal";
 import { cn } from "@/lib/utils";
+import { appPurchasesEnabled } from "@/lib/store-config";
 
 export const metadata: Metadata = {
   title: "Slett konto",
@@ -72,11 +73,13 @@ export default function DeleteAccountPage() {
             Organisasjoner der du er <strong>eneste administrator</strong>, med alle arrangementer, oppgaver og
             påmeldinger. Et medlemskap kjøpt på vistiller.com stoppes med en gang, uten refusjon for resten av perioden.
           </li>
-          <li>
-            Kunden hos RevenueCat, som håndterer kjøp i appen. <strong>Et abonnement kjøpt i App Store eller Google
-            Play stoppes ikke</strong> når kontoen slettes: si det opp selv i innstillingene for App Store eller Google
-            Play, ellers fortsetter Apple eller Google å trekke det.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              Kunden hos RevenueCat, som håndterer kjøp i appen. <strong>Et abonnement kjøpt i App Store eller Google
+              Play stoppes ikke</strong> når kontoen slettes: si det opp selv i innstillingene for App Store eller Google
+              Play, ellers fortsetter Apple eller Google å trekke det.
+            </li>
+          )}
         </ul>
       </Section>
 
@@ -90,7 +93,9 @@ export default function DeleteAccountPage() {
             Betalingsopplysninger hos betalingsleverandøren Stripe, så lenge bokføringsloven krever det (normalt fem
             år).
           </li>
-          <li>Kjøpshistorikk hos Apple eller Google, etter deres egne regler.</li>
+          {appPurchasesEnabled && (
+            <li>Kjøpshistorikk hos Apple eller Google, etter deres egne regler.</li>
+          )}
           <li>Tekniske logger, som slettes automatisk etter kort tid.</li>
         </ul>
       </Section>

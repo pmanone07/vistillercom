@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section, Toc } from "@/components/legal-page";
 import { CONTACT_EMAIL, CONTROLLER_NAME, PRIVACY_UPDATED_EN, privacyMailtoEn } from "@/lib/legal";
+import { appPurchasesEnabled } from "@/lib/store-config";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -103,13 +104,15 @@ export default function PrivacyPageEn() {
             provider Stripe, the status of the subscription and how long it lasts. You enter your card number and
             other payment details directly with Stripe. We never receive them.
           </li>
-          <li>
-            <strong>In-app purchases:</strong> if you buy a membership in the iOS or Android app, the payment is made
-            with Apple (App Store) or Google (Google Play). We store which store the purchase was made in, the product,
-            the status of the subscription and how long it lasts. RevenueCat, which verifies the purchases for us,
-            receives the organization&apos;s ID (not its name or email) and the store&apos;s purchase receipt. We never
-            receive your payment details.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>In-app purchases:</strong> if you buy a membership in the iOS or Android app, the payment is made
+              with Apple (App Store) or Google (Google Play). We store which store the purchase was made in, the product,
+              the status of the subscription and how long it lasts. RevenueCat, which verifies the purchases for us,
+              receives the organization&apos;s ID (not its name or email) and the store&apos;s purchase receipt. We never
+              receive your payment details.
+            </li>
+          )}
         </ul>
 
         <h3>Participants (you, signing up via a link)</h3>
@@ -213,18 +216,22 @@ export default function PrivacyPageEn() {
             </a>
             .
           </li>
-          <li>
-            <strong>RevenueCat</strong> (RevenueCat, Inc., USA) verifies and keeps track of purchases in the iOS and
-            Android apps. See{" "}
-            <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
-              RevenueCat&apos;s privacy policy
-            </a>
-            .
-          </li>
-          <li>
-            <strong>Apple</strong> and <strong>Google</strong> receive payment for in-app purchases, and are themselves
-            the data controllers for the payment and your purchase history there.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>RevenueCat</strong> (RevenueCat, Inc., USA) verifies and keeps track of purchases in the iOS and
+              Android apps. See{" "}
+              <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
+                RevenueCat&apos;s privacy policy
+              </a>
+              .
+            </li>
+          )}
+          {appPurchasesEnabled && (
+            <li>
+              <strong>Apple</strong> and <strong>Google</strong> receive payment for in-app purchases, and are themselves
+              the data controllers for the payment and your purchase history there.
+            </li>
+          )}
         </ul>
         <p>
           When data is processed outside the EU/EEA, it is done with a lawful transfer basis: the European
@@ -264,10 +271,12 @@ export default function PrivacyPageEn() {
             <strong>Payment:</strong> Stripe keeps payment data for as long as the Bookkeeping Act and other laws
             require, normally five years after the end of the financial year.
           </li>
-          <li>
-            <strong>In-app purchases:</strong> the data at RevenueCat is deleted when the organization is deleted.
-            Apple and Google keep the purchase history under their own rules.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>In-app purchases:</strong> the data at RevenueCat is deleted when the organization is deleted.
+              Apple and Google keep the purchase history under their own rules.
+            </li>
+          )}
           <li>
             <strong>Logs:</strong> technical logs at Vercel and Supabase are deleted automatically after a short
             period, according to the suppliers&apos; own routines.

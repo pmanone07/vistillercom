@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { appPurchasesEnabled } from "@/lib/store-config";
 
 const APPLE_EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 
@@ -40,6 +41,8 @@ const TEXT = {
 } as const;
 
 export function AppSubscriptionTerms({ lang }: { lang: Lang }) {
+  // Vises først når kjøp i appene er slått på (RevenueCat-nøklene er satt).
+  if (!appPurchasesEnabled) return null;
   const t = TEXT[lang];
   return (
     <>

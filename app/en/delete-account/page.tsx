@@ -5,6 +5,7 @@ import { LegalPage, Section } from "@/components/legal-page";
 import { buttonVariants } from "@/components/ui/button";
 import { CONTACT_EMAIL, deletionMailtoEn } from "@/lib/legal";
 import { cn } from "@/lib/utils";
+import { appPurchasesEnabled } from "@/lib/store-config";
 
 export const metadata: Metadata = {
   title: "Delete account",
@@ -73,11 +74,13 @@ export default function DeleteAccountPageEn() {
             Organizations where you are the <strong>only admin</strong>, with all events, tasks and sign-ups. A membership
             bought on vistiller.com is stopped immediately, with no refund for the rest of the period.
           </li>
-          <li>
-            The customer record at RevenueCat, which handles in-app purchases. <strong>A subscription bought in the App
-            Store or Google Play is not stopped</strong> when the account is deleted: cancel it yourself in your App
-            Store or Google Play settings, or Apple or Google will keep charging it.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              The customer record at RevenueCat, which handles in-app purchases. <strong>A subscription bought in the App
+              Store or Google Play is not stopped</strong> when the account is deleted: cancel it yourself in your App
+              Store or Google Play settings, or Apple or Google will keep charging it.
+            </li>
+          )}
         </ul>
       </Section>
 
@@ -91,7 +94,9 @@ export default function DeleteAccountPageEn() {
             Payment data held by the payment provider Stripe, for as long as the Norwegian Bookkeeping Act requires
             (normally five years).
           </li>
-          <li>Purchase history held by Apple or Google, under their own rules.</li>
+          {appPurchasesEnabled && (
+            <li>Purchase history held by Apple or Google, under their own rules.</li>
+          )}
           <li>Technical logs, which are deleted automatically after a short time.</li>
         </ul>
       </Section>

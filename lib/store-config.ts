@@ -18,3 +18,9 @@ export const STORE_MANAGE_URLS = {
   ios: "https://apps.apple.com/account/subscriptions",
   android: "https://play.google.com/store/account/subscriptions?package=com.vistillercom.app",
 };
+
+/**
+ * Er kjøp i appene slått på (minst én RevenueCat-nøkkel satt)? Styrer om
+ * vilkår, personvern og slett-konto beskriver kjøp i appen og RevenueCat.
+ */
+export const appPurchasesEnabled = Boolean(storePublicKeys.ios || storePublicKeys.android);

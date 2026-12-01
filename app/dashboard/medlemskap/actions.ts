@@ -143,6 +143,17 @@ export async function prepareStorePurchase(organizationId: string): Promise<Acti
   const org = await getOwnOrganization(organizationId);
   if (!org) return { ok: false, error: t.errOrg };
   if (membershipIsActive(org, Date.now())) return { ok: false, error: t.errAlready };
+  // Prøv å synkronisere før kunden betaler: virker ikke det (migrering ikke kjørt,
+  // feil nøkkel, RevenueCat nede), stopper vi her i stedet for etter betalingen.
+  // Fanger også et kjøp som allerede finnes, men ikke er registrert ennå.
+  try {
+    await syncStoreMembership(org.id);
+  } catch (err) {
+    console.error("[vistiller] prepareStorePurchase", err instanceof Error ? err.message : err);
+    return { ok: false, error: s.unavailable };
+  }
+  const fresh = await getOwnOrganization(org.id);
+  if (fresh && membershipIsActive(fresh, Date.now())) return { ok: false, error: t.errAlready };
   return { ok: true, data: null };
 }
 

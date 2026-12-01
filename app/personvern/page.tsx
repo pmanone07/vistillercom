@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section, Toc } from "@/components/legal-page";
 import { CONTACT_EMAIL, CONTROLLER_NAME, PRIVACY_UPDATED, privacyMailto } from "@/lib/legal";
+import { appPurchasesEnabled } from "@/lib/store-config";
 
 export const metadata: Metadata = {
   title: "Personvernerklæring",
@@ -100,12 +101,14 @@ export default function PrivacyPage() {
             Stripe, status på abonnementet og hvor lenge det varer. Kortnummer og andre betalingsopplysninger legger du
             inn direkte hos Stripe. Vi får dem aldri.
           </li>
-          <li>
-            <strong>Kjøp i appen:</strong> kjøper du medlemskap i iOS- eller Android-appen, skjer betalingen hos Apple
-            (App Store) eller Google (Google Play). Vi lagrer hvilken butikk kjøpet er gjort i, produktet, status på
-            abonnementet og hvor lenge det varer. Til RevenueCat, som bekrefter kjøpene for oss, sendes organisasjonens
-            ID (ikke navn eller e-post) og kjøpsbekreftelsen fra butikken. Betalingsopplysningene dine får vi aldri.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>Kjøp i appen:</strong> kjøper du medlemskap i iOS- eller Android-appen, skjer betalingen hos Apple
+              (App Store) eller Google (Google Play). Vi lagrer hvilken butikk kjøpet er gjort i, produktet, status på
+              abonnementet og hvor lenge det varer. Til RevenueCat, som bekrefter kjøpene for oss, sendes organisasjonens
+              ID (ikke navn eller e-post) og kjøpsbekreftelsen fra butikken. Betalingsopplysningene dine får vi aldri.
+            </li>
+          )}
         </ul>
 
         <h3>Deltakere (deg som melder deg på via en lenke)</h3>
@@ -208,18 +211,22 @@ export default function PrivacyPage() {
             </a>
             .
           </li>
-          <li>
-            <strong>RevenueCat</strong> (RevenueCat, Inc., USA) bekrefter og holder oversikt over kjøp i iOS- og
-            Android-appen. Se{" "}
-            <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
-              RevenueCats personvernerklæring
-            </a>
-            .
-          </li>
-          <li>
-            <strong>Apple</strong> og <strong>Google</strong> tar imot betaling for kjøp i appene, og er selv
-            behandlingsansvarlige for betalingen og kjøpshistorikken din der.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>RevenueCat</strong> (RevenueCat, Inc., USA) bekrefter og holder oversikt over kjøp i iOS- og
+              Android-appen. Se{" "}
+              <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
+                RevenueCats personvernerklæring
+              </a>
+              .
+            </li>
+          )}
+          {appPurchasesEnabled && (
+            <li>
+              <strong>Apple</strong> og <strong>Google</strong> tar imot betaling for kjøp i appene, og er selv
+              behandlingsansvarlige for betalingen og kjøpshistorikken din der.
+            </li>
+          )}
         </ul>
         <p>
           Når opplysninger behandles utenfor EU/EØS, skjer det med lovlig overføringsgrunnlag: EU-kommisjonens
@@ -258,10 +265,12 @@ export default function PrivacyPage() {
             <strong>Betaling:</strong> Stripe oppbevarer betalingsopplysninger så lenge bokføringsloven og andre lover
             krever det, normalt fem år etter regnskapsåret.
           </li>
-          <li>
-            <strong>Kjøp i appene:</strong> opplysningene hos RevenueCat slettes når organisasjonen slettes. Apple og
-            Google oppbevarer kjøpshistorikken etter sine egne regler.
-          </li>
+          {appPurchasesEnabled && (
+            <li>
+              <strong>Kjøp i appene:</strong> opplysningene hos RevenueCat slettes når organisasjonen slettes. Apple og
+              Google oppbevarer kjøpshistorikken etter sine egne regler.
+            </li>
+          )}
           <li>
             <strong>Logger:</strong> tekniske logger hos Vercel og Supabase slettes automatisk etter en kort periode,
             etter leverandørenes egne rutiner.

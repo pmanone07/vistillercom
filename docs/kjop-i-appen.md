@@ -84,23 +84,31 @@ ganger. Eksisterende medlemskap blir regnet som Stripe.
 5. **Varsler fra App Store:** App Information → **App Store Server
    Notifications**. Lim inn URL-en som RevenueCat viser (punkt 4.2) for både
    **Production** og **Sandbox**, og velg Version 2.
-6. **Personvern:** App Privacy → legg til **Purchases → Purchase History**,
+6. **Lenker i App Store-oppføringen (retningslinje 3.1.2):** legg inn
+   personvernerklæringen (`https://vistiller.com/personvern`) under
+   App Privacy → Privacy Policy URL. Legg lenken til vilkårene
+   (`https://vistiller.com/vilkar`) i App Description, eller i feltet
+   **License Agreement** (EULA) under App Information.
+7. **Personvern:** App Privacy → legg til **Purchases → Purchase History**,
    brukt til **App Functionality**, ikke koblet til sporing.
-7. **Versjonen du sender inn:** på versjonssiden, under **In-App Purchases and
+8. **Versjonen du sender inn:** på versjonssiden, under **In-App Purchases and
    Subscriptions**, legg til `com.vistillercom.app.annual`. Det første
    abonnementet må sendes inn sammen med en app-versjon.
-8. **App Review Information:**
-   - Kryss av **Sign-in required** og oppgi en demokonto. Lag en ny
-     ViStiller-konto med en organisasjon uten medlemskap.
+9. **App Review Information:**
+   - Kryss av **Sign-in required** og oppgi en demokonto. Lag en **helt ny**
+     ViStiller-konto med en organisasjon uten medlemskap. Ikke bruk en konto
+     du selv har testet kjøp med, for da kan medlemskapet allerede være
+     aktivt, og Apple ser ikke betalingssiden.
    - Skriv i **Notes**, for eksempel: «Log in with the demo account. The app
      opens the membership page (Settings → Membership), where the annual
      subscription can be bought with a sandbox Apple ID. "Restore purchases"
      and "Manage subscription" are on the same page. Participants sign up for
      free without an account.»
-9. **Test selv før innsending:** Users and Access → **Sandbox → Test
+10. **Test selv før innsending:** Users and Access → **Sandbox → Test
    Accounts** → lag en sandkasse-tester. TestFlight-bygg bruker sandkassen
-   automatisk. Kjøpet fornyes raskt der: ett år tilsvarer én time.
-10. Send inn på nytt, og svar på avvisningen i **Resolution Center**: kjøp i
+   automatisk. I sandkassen fornyes abonnementer mye raskere enn i
+   virkeligheten; se Apples dokumentasjon for nøyaktige tider.
+11. Send inn på nytt, og svar på avvisningen i **Resolution Center**: kjøp i
     appen er nå laget med Apples In-App Purchase, og produktet er sendt inn
     sammen med versjonen.
 
@@ -223,7 +231,7 @@ bygges inn i appen.
 3. Kjøp med sandkasse-testeren. Medlemskapet blir aktivt, og
    «Administrer abonnement» åpner App Store.
 4. I Supabase skal organisasjonen ha `membership_source = app_store`,
-   `store_environment = SANDBOX` og `access_until` omtrent en time frem.
+   `store_environment = SANDBOX` og en `access_until` frem i tid.
 5. Si opp i sandkassen. Etter at perioden er over, sender webhooken
    `EXPIRATION`, og tilgangen stopper.
 6. RevenueCat → Integrations → Webhooks viser hver hendelse og om
@@ -231,6 +239,14 @@ bygges inn i appen.
 
 Lokale tester: `npm run test:db` (databasen) og `npm run test:store`
 (oversettelsen fra RevenueCat til medlemskap).
+
+## Når betalingsmuren på nettsiden slås på
+
+`PAYWALL_PAUSED = false` i `lib/membership.ts` slår på Stripe-betalingen på
+vistiller.com. Merk at forsiden, registreringen og vilkårene da viser
+«499 kr» og kortbetaling via Stripe, også inne i appen (som viser
+nettsiden). Før du gjør det, bør de tekstene skjules i appen. Be om det når
+du er klar.
 
 ## Feilsøking
 
