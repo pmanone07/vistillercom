@@ -8,7 +8,37 @@ import { useSyncExternalStore } from "react";
 import { Capacitor } from "@capacitor/core";
 import type { PurchasesPackage, PurchasesPlugin } from "@revenuecat/purchases-capacitor";
 import type { NativePlatform } from "@/lib/platform";
-import { STORE_ENTITLEMENT, STORE_MANAGE_URLS, storePublicKeys } from "@/lib/store-config";
+import { APPLE_PRODUCT_ID, STORE_ENTITLEMENT, STORE_MANAGE_URLS, storePublicKeys } from "@/lib/store-config";
+
+// --- MIDLERTIDIG feilsøking: sender RevenueCat sine logger til /api/app-log ---
+// (vises i Vercel → Logs, søk «vistiller-applog»). Fjernes når kjøp virker.
+let logBuffer: string[] = [];
+let logTimer: ReturnType<typeof setTimeout> | null = null;
+function diag(line: string) {
+  logBuffer.push(`${new Date().toISOString().slice(11, 23)} ${line}`);
+  if (logBuffer.length > 300) logBuffer = logBuffer.slice(-300);
+  logTimer ??= setTimeout(flushDiag, 2000);
+}
+function flushDiag() {
+  logTimer = null;
+  const lines = logBuffer.splice(0, 100);
+  if (lines.length === 0) return;
+  fetch("/api/app-log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lines }),
+    keepalive: true,
+  }).catch(() => undefined);
+  if (logBuffer.length > 0) logTimer = setTimeout(flushDiag, 2000);
+}
+const describe = (err: unknown) => {
+  const e = err as { code?: unknown; message?: unknown; data?: unknown } | null;
+  try {
+    return JSON.stringify({ code: e?.code, message: e?.message, data: e?.data }).slice(0, 500);
+  } catch {
+    return String(err);
+  }
+};
 
 /** Kjører vi i appen, og har appen RevenueCat-tillegget (eldre versjoner mangler det)? */
 export function nativeStoreStatus(): { platform: NativePlatform | null; pluginAvailable: boolean } {
@@ -41,8 +71,16 @@ async function load(platform: NativePlatform, orgId: string) {
   purchases ??= (async () => {
     const apiKey = storePublicKeys[platform];
     if (!apiKey) throw new Error("RevenueCat-nøkkelen mangler");
-    const { Purchases } = await import("@revenuecat/purchases-capacitor");
+    const { Purchases, LOG_LEVEL } = await import("@revenuecat/purchases-capacitor");
+    try {
+      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+      await Purchases.setLogHandler((level, message) => diag(`RC ${level} ${message}`));
+    } catch (err) {
+      diag(`setLogHandler feilet ${describe(err)}`);
+    }
+    diag(`configure start platform=${platform} key=${apiKey.slice(0, 5)}… org=${orgId.slice(0, 8)}`);
     await Purchases.configure({ apiKey, appUserID: orgId });
+    diag("configure ferdig");
     currentUser = orgId;
     return Purchases;
   })().catch((err) => {
@@ -84,9 +122,28 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 /** Årspakken i RevenueCat-tilbudet («offering») som er satt som Current. */
 export async function getAnnualPackage(platform: NativePlatform, orgId: string): Promise<PurchasesPackage | null> {
+  diag("getOfferings start");
+  // Sjekker også produktet direkte hos App Store, uavhengig av tilbudet.
+  if (platform === "ios") {
+    withTimeout(
+      withStore(platform, orgId, (p) => p.getProducts({ productIdentifiers: [APPLE_PRODUCT_ID] })),
+      20_000,
+    ).then(
+      ({ products }) => diag(`getProducts: ${products.length} produkt(er) ${products.map((x) => `${x.identifier}=${x.priceString}`).join(", ")}`),
+      (err) => diag(`getProducts feilet ${describe(err)}`),
+    );
+  }
   const offerings = await withTimeout(
     withStore(platform, orgId, (p) => p.getOfferings()),
     20_000,
+  ).catch((err) => {
+    diag(`getOfferings feilet ${describe(err)}`);
+    throw err;
+  });
+  diag(
+    `getOfferings ferdig: current=${offerings.current?.identifier ?? "ingen"} pakker=${
+      offerings.current?.availablePackages.map((p) => `${p.identifier}:${p.product.identifier}`).join(",") ?? "-"
+    }`,
   );
   const current = offerings.current;
   return current?.annual ?? current?.availablePackages[0] ?? null;
