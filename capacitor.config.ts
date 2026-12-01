@@ -17,6 +17,10 @@ const config: CapacitorConfig = {
     cleartext: false,
   },
   backgroundColor: "#ffffff",
+  // Merket forteller vistiller.com at forespørselen kommer fra appen (se lib/platform.ts):
+  // da kjøpes medlemskap i App Store / Google Play, aldri med kort via Stripe.
+  ios: { appendUserAgent: "ViStillerApp/ios" },
+  android: { appendUserAgent: "ViStillerApp/android" },
 };
 
 export default config;

@@ -310,7 +310,9 @@ const nb = {
     dialogText: (email: string) => `Kontoen ${email} slettes permanent, og du blir logget ut. Dette kan ikke angres.`,
     alsoDeleted: "Dette slettes også, fordi du er eneste administrator:",
     alsoDeletedHint:
-      "Med alle arrangementer, oppgaver og påmeldinger. Et aktivt medlemskap stoppes med en gang, uten refusjon for resten av perioden.",
+      "Med alle arrangementer, oppgaver og påmeldinger. Et medlemskap kjøpt på vistiller.com stoppes med en gang, uten refusjon for resten av perioden.",
+    storeWarning: (stores: string) =>
+      `Abonnementet i ${stores} stoppes ikke når kontoen slettes. Si det opp selv i ${stores}, ellers fortsetter Apple eller Google å trekke det.`,
     kept: "Dette beholdes, fordi andre administrerer det:",
     keptHint: "Du blir bare fjernet som administrator.",
     confirmWord: "SLETT",
@@ -357,6 +359,40 @@ const nb = {
     errRef: "Ugyldig betalingsreferanse.",
     errNoSub: "Organisasjonen har ikke noe abonnement å administrere.",
     stripeDescription: (org: string) => `ViStiller-medlemskap for ${org}`,
+  },
+  store: {
+    storeName: (p: "ios" | "android") => (p === "ios" ? "App Store" : "Google Play"),
+    product: "ViStiller-medlemskap",
+    perYear: "per år",
+    duration: "Årsabonnement (12 måneder) for én organisasjon. Fornyes automatisk.",
+    renewal: (p: "ios" | "android"): string =>
+      p === "ios"
+        ? "Beløpet trekkes fra Apple-kontoen din når du bekrefter kjøpet. Abonnementet fornyes automatisk hvert år til samme pris, med mindre du sier det opp senest 24 timer før perioden slutter. Du sier opp i innstillingene for Apple-kontoen din (App Store → Abonnementer)."
+        : "Beløpet trekkes fra Google-kontoen din når du bekrefter kjøpet. Abonnementet fornyes automatisk hvert år til samme pris til du sier det opp. Du kan si opp når som helst i Google Play (Betalinger og abonnementer), og tilgangen varer ut perioden du har betalt for.",
+    localPrice: "Prisen vises i din valuta og inkluderer gjeldende avgifter.",
+    oneOrg:
+      "Abonnementet gjelder organisasjonen du kjøper det for. En Apple- eller Google-konto kan ha ett ViStiller-abonnement om gangen.",
+    loading: "Henter prisen …",
+    buy: (price: string) => `Abonner – ${price} per år`,
+    restore: "Gjenopprett kjøp",
+    restored: "Kjøpet er gjenopprettet. Medlemskapet er aktivt.",
+    restoreNone: (store: string) => `Fant ingen aktive ViStiller-kjøp på ${store}-kontoen din.`,
+    purchased: "Takk! Medlemskapet er aktivt.",
+    syncPending: "Kjøpet er registrert. Det kan ta et øyeblikk før medlemskapet vises – trykk «Gjenopprett kjøp» hvis det ikke dukker opp.",
+    skipped: (store: string) =>
+      `Organisasjonen har allerede et aktivt medlemskap fra vistiller.com, så kjøpet i appen er ikke tatt i bruk. Si opp abonnementet i ${store} og be om refusjon der.`,
+    purchasedVia: "Kjøpt i",
+    pastDue: (store: string) => `Siste fornyelse gikk ikke gjennom. Oppdater betalingsmåten i ${store} for å beholde tilgangen.`,
+    manage: "Administrer abonnement",
+    manageHint: (store: string) => `Si opp eller endre abonnementet i ${store}.`,
+    managedInStore: (store: string) => `Medlemskapet er kjøpt i ${store} og administreres der.`,
+    managedOnWeb: "Medlemskapet er kjøpt på vistiller.com og administreres der.",
+    terms: "Vilkår for bruk",
+    privacy: "Personvernerklæring",
+    updateApp: "Oppdater ViStiller-appen til nyeste versjon for å kjøpe medlemskap i appen.",
+    unavailable: "Kjøp er ikke tilgjengelig akkurat nå. Prøv igjen om litt.",
+    errPurchase: "Kjøpet ble ikke fullført. Ingenting er trukket.",
+    errWebOnly: "Betaling med kort gjøres på vistiller.com, ikke i appen.",
   },
   pricing: {
     forOrganizers: "For arrangører",
@@ -707,7 +743,9 @@ const en: Messages = {
       `The account ${email} will be permanently deleted, and you will be logged out. This can't be undone.`,
     alsoDeleted: "This will also be deleted, because you are the only admin:",
     alsoDeletedHint:
-      "Including all events, tasks and sign-ups. An active membership is stopped immediately, with no refund for the rest of the period.",
+      "Including all events, tasks and sign-ups. A membership bought on vistiller.com is stopped immediately, with no refund for the rest of the period.",
+    storeWarning: (stores: string) =>
+      `The subscription in ${stores} is not stopped when the account is deleted. Cancel it yourself in ${stores}, or Apple or Google will keep charging it.`,
     kept: "This will be kept, because others manage it:",
     keptHint: "You will only be removed as an admin.",
     confirmWord: "DELETE",
@@ -754,6 +792,40 @@ const en: Messages = {
     errRef: "Invalid payment reference.",
     errNoSub: "The organization has no subscription to manage.",
     stripeDescription: (org: string) => `ViStiller membership for ${org}`,
+  },
+  store: {
+    storeName: (p: "ios" | "android") => (p === "ios" ? "App Store" : "Google Play"),
+    product: "ViStiller membership",
+    perYear: "per year",
+    duration: "Annual subscription (12 months) for one organization. Renews automatically.",
+    renewal: (p: "ios" | "android") =>
+      p === "ios"
+        ? "Payment is charged to your Apple account when you confirm the purchase. The subscription renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. Cancel in your Apple account settings (App Store → Subscriptions)."
+        : "Payment is charged to your Google account when you confirm the purchase. The subscription renews automatically every year at the same price until you cancel. You can cancel at any time in Google Play (Payments & subscriptions), and access lasts until the end of the period you have paid for.",
+    localPrice: "The price is shown in your currency and includes applicable taxes.",
+    oneOrg:
+      "The subscription applies to the organization you buy it for. An Apple or Google account can have one ViStiller subscription at a time.",
+    loading: "Getting the price …",
+    buy: (price: string) => `Subscribe – ${price} per year`,
+    restore: "Restore purchases",
+    restored: "Your purchase has been restored. The membership is active.",
+    restoreNone: (store: string) => `No active ViStiller purchases were found on your ${store} account.`,
+    purchased: "Thank you! The membership is active.",
+    syncPending: "Your purchase is registered. It may take a moment before the membership shows – tap “Restore purchases” if it doesn't appear.",
+    skipped: (store: string) =>
+      `The organization already has an active membership from vistiller.com, so the in-app purchase is not used. Cancel the subscription in ${store} and request a refund there.`,
+    purchasedVia: "Bought in",
+    pastDue: (store: string) => `The last renewal didn't go through. Update your payment method in ${store} to keep access.`,
+    manage: "Manage subscription",
+    manageHint: (store: string) => `Cancel or change the subscription in ${store}.`,
+    managedInStore: (store: string) => `The membership was bought in ${store} and is managed there.`,
+    managedOnWeb: "The membership was bought on vistiller.com and is managed there.",
+    terms: "Terms of Use",
+    privacy: "Privacy Policy",
+    updateApp: "Update the ViStiller app to the latest version to buy a membership in the app.",
+    unavailable: "Purchases aren't available right now. Please try again in a little while.",
+    errPurchase: "The purchase was not completed. Nothing has been charged.",
+    errWebOnly: "Card payment is done on vistiller.com, not in the app.",
   },
   pricing: {
     forOrganizers: "For organizers",

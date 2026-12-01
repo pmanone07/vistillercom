@@ -29,6 +29,9 @@ await db.exec(`
 for (const file of readdirSync(migrationsDir).sort()) {
   await db.exec(readFileSync(join(migrationsDir, file), "utf8"));
 }
+// Som i Supabase: service role kan lese alle tabeller (og går forbi RLS).
+await db.exec(`grant usage on schema public to service_role; grant select on all tables in schema public to service_role;
+  alter role service_role bypassrls;`);
 
 const ANNA = "00000000-0000-0000-0000-00000000000a";
 const BJORN = "00000000-0000-0000-0000-00000000000b";
@@ -296,6 +299,47 @@ await test("medlemskap: bare serveren kan sette det, medlemmer kan lese", async 
       [orgId],
     )).rows[0];
     assert.deepEqual(row, { stripe_customer_id: "cus_1", subscription_status: "active", cancel_at_period_end: true, has_access: true });
+  });
+});
+
+await test("medlemskap fra App Store: bare serveren, og aldri over et løpende Stripe-medlemskap", async () => {
+  const store = (status, until) =>
+    `select public.set_org_store_membership($1, 'app_store', '${status}', ${until}, false, 'com.vistillercom.app.annual', 'SANDBOX') as r`;
+  await asUser(ANNA, () => expectError(db.query(store("active", "now() + interval '1 year'"), [orgId]), /permission denied/));
+  await asAnon(() => expectError(db.query(store("active", "now() + interval '1 year'"), [orgId]), /permission denied/));
+
+  await as("service_role", null, async () => {
+    // Organisasjonen har et løpende Stripe-medlemskap (testen over): App Store-kjøpet skal ikke overskrive det.
+    assert.equal((await db.query(store("active", "now() + interval '2 years'"), [orgId])).rows[0].r, "skipped");
+    const kept = (await db.query(`select membership_source, stripe_customer_id from public.organizations where id = $1`, [orgId])).rows[0];
+    assert.deepEqual(kept, { membership_source: "stripe", stripe_customer_id: "cus_1" });
+
+    // Stripe-abonnementet utløper. Da kan App Store ta over.
+    await db.query(`select public.set_org_membership($1, null, 'sub_1', 'canceled', now() - interval '1 day', false)`, [orgId]);
+    assert.equal((await db.query(store("active", "now() + interval '1 year'"), [orgId])).rows[0].r, "updated");
+
+    // En sen Stripe-hendelse skal ikke fjerne App Store-tilgangen.
+    await db.query(`select public.set_org_membership(null, null, 'sub_1', 'canceled', now() - interval '1 day', false)`);
+    const row = (await db.query(
+      `select membership_source, subscription_status, access_until > now() as live, store_environment from public.organizations where id = $1`,
+      [orgId],
+    )).rows[0];
+    assert.deepEqual(row, { membership_source: "app_store", subscription_status: "active", live: true, store_environment: "SANDBOX" });
+
+    // Refusjon/utløp fra App Store: tilgangen stopper.
+    assert.equal((await db.query(store("canceled", "now() - interval '1 minute'"), [orgId])).rows[0].r, "updated");
+    await expectError(
+      db.query(`select public.set_org_store_membership($1, 'stripe', 'active', now(), false, null, null)`, [orgId]),
+      /VS_INVALID_SOURCE/,
+    );
+    await expectError(
+      db.query(`select public.set_org_store_membership('00000000-0000-0000-0000-000000000999', 'play_store', 'active', now(), false, null, null)`),
+      /VS_NOT_FOUND/,
+    );
+  });
+  await asUser(ANNA, async () => {
+    const row = (await db.query(`select membership_source, access_until > now() as live from public.organizations where id = $1`, [orgId])).rows[0];
+    assert.deepEqual(row, { membership_source: "app_store", live: false });
   });
 });
 

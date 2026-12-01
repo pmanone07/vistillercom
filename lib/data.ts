@@ -1,7 +1,9 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { isBillingEnabled, isPaywallEnabled } from "@/lib/billing";
+import { isBillingEnabled } from "@/lib/billing";
 import { membershipIsActive, type MembershipFields } from "@/lib/membership";
+import { paywallActive } from "@/lib/paywall";
+import { isStoreBillingEnabled } from "@/lib/store-billing";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow, Organization, SignupRow, TaskRow, TaskWithSignups } from "@/lib/types";
 
@@ -21,29 +23,38 @@ export interface EventSummary extends EventRow {
   over: boolean;
 }
 
+const MEMBERSHIP_COLUMNS = "subscription_status, access_until, cancel_at_period_end, stripe_customer_id";
+
 export async function getOrganizations(): Promise<Organization[]> {
   const supabase = await createClient();
-  // Medlemskapskolonnene leses bare når betalingsmuren er på, så appen virker
-  // også før medlemskapsmigreringen er kjørt.
-  const columns = isBillingEnabled
-    ? "id, name, description, subscription_status, access_until, cancel_at_period_end, stripe_customer_id"
-    : "id, name, description";
-  const { data, error } = await supabase.from("organizations").select(columns).order("created_at", { ascending: true });
+  const paywall = await paywallActive();
+  const billing = isBillingEnabled || isStoreBillingEnabled;
+  // Medlemskapskolonnene leses bare når betaling er satt opp, så appen virker
+  // også før medlemskapsmigreringene er kjørt.
+  const base = "id, name, description";
+  const load = (columns: string) =>
+    supabase.from("organizations").select(columns).order("created_at", { ascending: true });
+  let { data, error } = await load(billing ? `${base}, ${MEMBERSHIP_COLUMNS}, membership_source` : base);
+  if (error && billing && (error.code === "42703" || error.code === "PGRST204")) {
+    // Migreringen for kjøp i appene er ikke kjørt ennå: alt er da Stripe.
+    ({ data, error } = await load(`${base}, ${MEMBERSHIP_COLUMNS}`));
+  }
   if (error) throw new Error(error.message);
 
   const now = Date.now();
-  type Row = Pick<Organization, "id" | "name" | "description"> & MembershipFields & { stripe_customer_id?: string | null };
+  type Row = Pick<Organization, "id" | "name" | "description" | "membership_source"> &
+    MembershipFields & { stripe_customer_id?: string | null };
   return ((data ?? []) as unknown as Row[]).map(({ stripe_customer_id, ...org }) => ({
     ...org,
-    hasAccess: !isPaywallEnabled || membershipIsActive(org, now),
-    hasMembership: !isBillingEnabled || membershipIsActive(org, now),
+    hasAccess: !paywall || membershipIsActive(org, now),
+    hasMembership: !billing || membershipIsActive(org, now),
     hasBillingAccount: Boolean(stripe_customer_id),
   }));
 }
 
 /** Sender videre til medlemskapssiden hvis organisasjonen ikke har betalt tilgang. */
 export async function requireOrgAccess(organizationId: string) {
-  if (!isPaywallEnabled) return;
+  if (!(await paywallActive())) return;
   const organizations = await getOrganizations();
   const org = organizations.find((o) => o.id === organizationId);
   if (!org?.hasAccess) redirect("/dashboard/medlemskap");

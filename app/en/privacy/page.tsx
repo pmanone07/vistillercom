@@ -103,6 +103,13 @@ export default function PrivacyPageEn() {
             provider Stripe, the status of the subscription and how long it lasts. You enter your card number and
             other payment details directly with Stripe. We never receive them.
           </li>
+          <li>
+            <strong>In-app purchases:</strong> if you buy a membership in the iOS or Android app, the payment is made
+            with Apple (App Store) or Google (Google Play). We store which store the purchase was made in, the product,
+            the status of the subscription and how long it lasts. RevenueCat, which verifies the purchases for us,
+            receives the organization&apos;s ID (not its name or email) and the store&apos;s purchase receipt. We never
+            receive your payment details.
+          </li>
         </ul>
 
         <h3>Participants (you, signing up via a link)</h3>
@@ -206,6 +213,18 @@ export default function PrivacyPageEn() {
             </a>
             .
           </li>
+          <li>
+            <strong>RevenueCat</strong> (RevenueCat, Inc., USA) verifies and keeps track of purchases in the iOS and
+            Android apps. See{" "}
+            <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
+              RevenueCat&apos;s privacy policy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Apple</strong> and <strong>Google</strong> receive payment for in-app purchases, and are themselves
+            the data controllers for the payment and your purchase history there.
+          </li>
         </ul>
         <p>
           When data is processed outside the EU/EEA, it is done with a lawful transfer basis: the European
@@ -246,6 +265,10 @@ export default function PrivacyPageEn() {
             require, normally five years after the end of the financial year.
           </li>
           <li>
+            <strong>In-app purchases:</strong> the data at RevenueCat is deleted when the organization is deleted.
+            Apple and Google keep the purchase history under their own rules.
+          </li>
+          <li>
             <strong>Logs:</strong> technical logs at Vercel and Supabase are deleted automatically after a short
             period, according to the suppliers&apos; own routines.
           </li>
@@ -283,7 +306,7 @@ export default function PrivacyPageEn() {
       <Section id="app" title="9. The Android and iOS apps">
         <p>
           The apps show vistiller.com in their own window, and the same processing applies there as on the website.
-          The apps only ask for internet access. They don&apos;t use location, camera, contacts, photos or
+          The apps only ask for internet access, and the Android app also for access to purchases in Google Play. They don&apos;t use location, camera, contacts, photos or
           notifications, and they contain no tracking or advertising tools.
         </p>
         <p>

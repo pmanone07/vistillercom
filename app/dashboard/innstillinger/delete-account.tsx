@@ -70,6 +70,13 @@ export function AccountSettings({ email, plan, contactEmail }: Props) {
   const lang = useLang();
   const messages = useT();
   const t = messages.account;
+  const storeNames = [
+    ...new Set(
+      (plan?.deleted ?? []).flatMap((o) =>
+        o.store ? [messages.store.storeName(o.store === "app_store" ? "ios" : "android")] : [],
+      ),
+    ),
+  ];
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +162,9 @@ export function AccountSettings({ email, plan, contactEmail }: Props) {
                       ))}
                     </ul>
                     <p className="mt-1 text-muted-foreground">{t.alsoDeletedHint}</p>
+                    {storeNames.length > 0 && (
+                      <p className="mt-2 font-medium text-destructive">{t.storeWarning(storeNames.join(" / "))}</p>
+                    )}
                   </div>
                 )}
                 {plan.kept.length > 0 && (

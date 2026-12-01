@@ -7,6 +7,8 @@ import { requireUser } from "@/lib/auth";
 import { isBillingEnabled } from "@/lib/billing";
 import { getOrganizations } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
+import { getNativePlatform } from "@/lib/platform-server";
+import { storeBillingEnabledFor } from "@/lib/store-billing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { MembershipView } from "./membership-view";
 
@@ -36,6 +38,7 @@ async function Loader({ searchParams }: Pick<PageProps<"/dashboard/medlemskap">,
   const organizations = await getOrganizations();
   if (organizations.length === 0) redirect("/dashboard");
 
+  const nativePlatform = await getNativePlatform();
   const paidSession = typeof query.betalt === "string" ? query.betalt : null;
   return (
     <MembershipView
@@ -43,6 +46,8 @@ async function Loader({ searchParams }: Pick<PageProps<"/dashboard/medlemskap">,
       billingEnabled={isBillingEnabled}
       paidSession={paidSession}
       cancelled={query.avbrutt === "1"}
+      nativePlatform={nativePlatform}
+      storeEnabled={storeBillingEnabledFor(nativePlatform)}
     />
   );
 }

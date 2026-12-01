@@ -12,13 +12,15 @@
     "cap:sync": "cap sync",
     "cap:assets": "node scripts/make-app-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor #ffffff --iconBackgroundColorDark #ffffff --splashBackgroundColor #ffffff --splashBackgroundColorDark #ffffff",
     "cap:android": "cap open android",
-    "cap:ios": "cap open ios"
+    "cap:ios": "cap open ios",
+    "test:store": "node supabase/tests/store-state.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
+    "@revenuecat/purchases-capacitor": "^15.0.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@vercel/analytics": "^2.0.1",
@@ -31,6 +33,8 @@
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-native-purchases": "^12.0.0",
+    "react-native-purchases-ui": "^12.0.0",
     "server-only": "^0.0.1",
     "shadcn": "^4.23.0",
     "sonner": "^2.0.8",

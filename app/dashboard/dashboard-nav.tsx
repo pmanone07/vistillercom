@@ -13,12 +13,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLang, useT } from "@/components/i18n-provider";
 import { chooseLangHref, PATHS } from "@/lib/i18n";
-import { showPricing } from "@/lib/membership";
 import { cn } from "@/lib/utils";
 import { signOut } from "../(auth)/actions";
 
 /** Toppmenyen i dashbordet: Oversikt, Nytt arrangement, Innstillinger-meny og Logg ut. */
-export function DashboardNav() {
+export function DashboardNav({ showMembership }: { showMembership: boolean }) {
   const pathname = usePathname();
   const lang = useLang();
   const t = useT().nav;
@@ -57,7 +56,7 @@ export function DashboardNav() {
           >
             <Settings /> {t.settings}
           </DropdownMenuItem>
-          {showPricing && (
+          {showMembership && (
             <DropdownMenuItem
               render={<Link href="/dashboard/medlemskap" />}
               className={cn(item, pathname.startsWith("/dashboard/medlemskap") && active)}

@@ -6,13 +6,16 @@ import { getStripe, isBillingEnabled, membershipLineItem, stripeAutomaticTax, sy
 import { getMessages } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { membershipIsActive } from "@/lib/membership";
+import { getNativePlatform } from "@/lib/platform-server";
+import { isStoreBillingEnabled, syncStoreMembership } from "@/lib/store-billing";
 import { getOrigin } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 
 async function texts() {
   const lang = await getLang();
-  return { lang, t: getMessages(lang).membership };
+  const m = getMessages(lang);
+  return { lang, t: m.membership, s: m.store };
 }
 
 /** Organisasjonen slik innlogget bruker ser den. RLS gir null hvis man ikke er medlem. */
@@ -29,8 +32,10 @@ async function getOwnOrganization(organizationId: string) {
 
 /** Starter Stripe Checkout for årsmedlemskap. Returnerer adressen brukeren skal sendes til. */
 export async function startCheckout(organizationId: string): Promise<ActionResult<{ url: string }>> {
-  const { lang, t } = await texts();
+  const { lang, t, s } = await texts();
   if (!isBillingEnabled) return { ok: false, error: t.errNotEnabled };
+  // I iOS-/Android-appen kjøpes medlemskap bare i App Store / Google Play.
+  if (await getNativePlatform()) return { ok: false, error: s.errWebOnly };
   const user = await requireUser();
   const org = await getOwnOrganization(organizationId);
   if (!org) return { ok: false, error: t.errOrg };
@@ -104,8 +109,9 @@ export async function confirmCheckout(sessionId: string): Promise<ActionResult<{
 
 /** Åpner Stripe sin kundeportal: si opp, bytte kort, se kvitteringer. */
 export async function openBillingPortal(organizationId: string): Promise<ActionResult<{ url: string }>> {
-  const { lang, t } = await texts();
+  const { lang, t, s } = await texts();
   if (!isBillingEnabled) return { ok: false, error: t.errNotEnabled };
+  if (await getNativePlatform()) return { ok: false, error: s.errWebOnly };
   await requireUser();
   const org = await getOwnOrganization(organizationId);
   if (!org?.stripe_customer_id) return { ok: false, error: t.errNoSub };
@@ -120,5 +126,48 @@ export async function openBillingPortal(organizationId: string): Promise<ActionR
   } catch (err) {
     console.error("[vistiller] openBillingPortal", err instanceof Error ? err.message : err);
     return { ok: false, error: t.errStripe };
+  }
+}
+
+// --- Kjøp i iOS-/Android-appen (App Store / Google Play via RevenueCat) ------
+
+/**
+ * Sjekkes før kjøpet starter i appen: brukeren må være administrator i
+ * organisasjonen, og organisasjonen kan ikke allerede ha et aktivt medlemskap
+ * (fra nettsiden eller en butikk). Det hindrer dobbelt abonnement.
+ */
+export async function prepareStorePurchase(organizationId: string): Promise<ActionResult<null>> {
+  const { t, s } = await texts();
+  if (!isStoreBillingEnabled) return { ok: false, error: s.unavailable };
+  await requireUser();
+  const org = await getOwnOrganization(organizationId);
+  if (!org) return { ok: false, error: t.errOrg };
+  if (membershipIsActive(org, Date.now())) return { ok: false, error: t.errAlready };
+  return { ok: true, data: null };
+}
+
+/**
+ * Kalles etter kjøp eller «Gjenopprett kjøp» i appen. Serveren henter kjøpet
+ * fra RevenueCat selv (ikke fra appen), lagrer det og svarer om organisasjonen
+ * nå har aktivt medlemskap.
+ */
+export async function syncStorePurchase(
+  organizationId: string,
+): Promise<ActionResult<{ active: boolean; skipped: boolean }>> {
+  const { t, s } = await texts();
+  if (!isStoreBillingEnabled) return { ok: false, error: s.unavailable };
+  await requireUser();
+  const org = await getOwnOrganization(organizationId);
+  if (!org) return { ok: false, error: t.errOrg };
+  try {
+    const result = await syncStoreMembership(org.id);
+    const fresh = await getOwnOrganization(org.id);
+    return {
+      ok: true,
+      data: { active: Boolean(fresh && membershipIsActive(fresh, Date.now())), skipped: result === "skipped" },
+    };
+  } catch (err) {
+    console.error("[vistiller] syncStorePurchase", err instanceof Error ? err.message : err);
+    return { ok: false, error: s.unavailable };
   }
 }

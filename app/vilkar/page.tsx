@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section, Toc } from "@/components/legal-page";
 import { CONTACT_EMAIL, CONTROLLER_NAME, TERMS_UPDATED } from "@/lib/legal";
+import { AppSubscriptionTerms } from "@/components/app-subscription-terms";
 import { MEMBERSHIP, showPricing } from "@/lib/membership";
 
 export const metadata: Metadata = {
@@ -106,8 +107,9 @@ export default function TermsPage() {
       <Section id="medlemskap" title="4. Medlemskap og betaling">
         {!showPricing ? (
           <p>
-            ViStiller er gratis å bruke for arrangører i en testperiode. Innfører vi betaling, får du beskjed i forkant,
-            og ingenting trekkes uten at du selv velger å betale. For deltakere er ViStiller alltid gratis.
+            På vistiller.com er ViStiller gratis å bruke for arrangører i en testperiode. Innfører vi betaling der, får
+            du beskjed i forkant, og ingenting trekkes uten at du selv velger å betale. For deltakere er ViStiller
+            alltid gratis.
           </p>
         ) : (
         <>
@@ -134,6 +136,7 @@ export default function TermsPage() {
         </ul>
         </>
         )}
+        <AppSubscriptionTerms lang="nb" />
       </Section>
 
       <Section id="innhold" title="5. Ansvar for det du legger inn">
@@ -188,7 +191,8 @@ export default function TermsPage() {
           <li>
             Du kan når som helst slette kontoen selv under <strong>Innstillinger → Konto → Slett kontoen min</strong>.
             Organisasjoner der du er eneste administrator slettes da med alle arrangementer, oppgaver og påmeldinger, og
-            et aktivt medlemskap stoppes. Organisasjoner med andre administratorer beholdes.
+            et medlemskap kjøpt på vistiller.com stoppes. Et abonnement i App Store eller Google Play stoppes ikke av
+            slettingen; det må du si opp selv der. Organisasjoner med andre administratorer beholdes.
           </li>
           <li>Arrangører kan når som helst slette enkeltpåmeldinger, oppgaver og hele arrangementer.</li>
           <li>

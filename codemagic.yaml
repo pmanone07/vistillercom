@@ -6,9 +6,13 @@
 #   2. Team settings → Code signing identities: last opp / generer et
 #      distribusjonssertifikat og en App Store-profil for com.vistillercom.app.
 #   3. Appen må finnes i App Store Connect med samme bundle-ID.
+#   4. Kjøp i appen: App ID-en må ha «In-App Purchase» slått på (Certificates,
+#      Identifiers & Profiles → Identifiers). Lag profilen på nytt etterpå.
 #
 # Appen er et skall rundt https://vistiller.com (se capacitor.config.ts), så
-# bygget trenger ingen Supabase-nøkler.
+# bygget trenger ingen Supabase-, Stripe- eller RevenueCat-nøkler. Kjøp i appen
+# (RevenueCat-tillegget) hentes av Swift Package Manager under bygget, via
+# `npx cap sync ios` og ios/App/CapApp-SPM/Package.swift.
 
 workflows:
   ios-testflight:

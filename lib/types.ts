@@ -14,6 +14,8 @@ export interface Organization {
   cancel_at_period_end?: boolean;
   /** Finnes det en Stripe-kunde (kan åpne «Administrer abonnement»)? */
   hasBillingAccount?: boolean;
+  /** Hvor medlemskapet er kjøpt: 'stripe' (nettsiden), 'app_store' eller 'play_store'. Tomt = Stripe. */
+  membership_source?: "stripe" | "app_store" | "play_store" | null;
 }
 
 export interface EventRow {

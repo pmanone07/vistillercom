@@ -23,11 +23,10 @@ export const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 export const isBillingEnabled = Boolean(stripeSecretKey && supabaseSecretKey && supabaseUrl);
 
 /**
- * Kreves aktivt medlemskap for å opprette og administrere arrangementer?
- * Pauses med PAYWALL_PAUSED i lib/membership.ts. Stripe, medlemskapssiden og
- * webhooken virker som før mens pausen varer.
+ * Betalingsmuren på nettsiden (Stripe). Pauses med PAYWALL_PAUSED i
+ * lib/membership.ts. I iOS-/Android-appen avgjøres den i lib/paywall.ts.
  */
-export const isPaywallEnabled = isBillingEnabled && !PAYWALL_PAUSED;
+export const isWebPaywallEnabled = isBillingEnabled && !PAYWALL_PAUSED;
 
 /**
  * Sett STRIPE_AUTOMATIC_TAX=true når Stripe Tax er satt opp (med norsk

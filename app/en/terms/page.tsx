@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section, Toc } from "@/components/legal-page";
 import { CONTACT_EMAIL, CONTROLLER_NAME, TERMS_UPDATED_EN } from "@/lib/legal";
+import { AppSubscriptionTerms } from "@/components/app-subscription-terms";
 import { MEMBERSHIP, showPricing } from "@/lib/membership";
 
 export const metadata: Metadata = {
@@ -120,8 +121,9 @@ export default function TermsPageEn() {
       <Section id="membership" title="4. Membership and payment">
         {!showPricing ? (
           <p>
-            ViStiller is free for organizers during a trial period. If we introduce payment, you will be told in
-            advance, and nothing is charged unless you choose to pay. ViStiller is always free for participants.
+            On vistiller.com, ViStiller is free for organizers during a trial period. If we introduce payment there,
+            you will be told in advance, and nothing is charged unless you choose to pay. ViStiller is always free for
+            participants.
           </p>
         ) : (
           <>
@@ -148,6 +150,7 @@ export default function TermsPageEn() {
             </ul>
           </>
         )}
+        <AppSubscriptionTerms lang="en" />
       </Section>
 
       <Section id="content" title="5. Responsibility for what you enter">
@@ -202,8 +205,9 @@ export default function TermsPageEn() {
         <ul>
           <li>
             You can delete the account yourself at any time under <strong>Settings → Account → Delete my account</strong>
-            . Organizations where you are the only admin are then deleted with all events, tasks and sign-ups, and an
-            active membership is stopped. Organizations with other admins are kept.
+            . Organizations where you are the only admin are then deleted with all events, tasks and sign-ups, and a
+            membership bought on vistiller.com is stopped. A subscription in the App Store or Google Play is not stopped
+            by the deletion; you must cancel it yourself there. Organizations with other admins are kept.
           </li>
           <li>Organizers can delete individual sign-ups, tasks and whole events at any time.</li>
           <li>

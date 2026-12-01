@@ -70,8 +70,13 @@ export default function DeleteAccountPageEn() {
           <li>Your account: email address, password and login data.</li>
           <li>Your admin role in all organizations.</li>
           <li>
-            Organizations where you are the <strong>only admin</strong>, with all events, tasks and sign-ups. An active
-            membership is stopped immediately, with no refund for the rest of the period.
+            Organizations where you are the <strong>only admin</strong>, with all events, tasks and sign-ups. A membership
+            bought on vistiller.com is stopped immediately, with no refund for the rest of the period.
+          </li>
+          <li>
+            The customer record at RevenueCat, which handles in-app purchases. <strong>A subscription bought in the App
+            Store or Google Play is not stopped</strong> when the account is deleted: cancel it yourself in your App
+            Store or Google Play settings, or Apple or Google will keep charging it.
           </li>
         </ul>
       </Section>
@@ -86,6 +91,7 @@ export default function DeleteAccountPageEn() {
             Payment data held by the payment provider Stripe, for as long as the Norwegian Bookkeeping Act requires
             (normally five years).
           </li>
+          <li>Purchase history held by Apple or Google, under their own rules.</li>
           <li>Technical logs, which are deleted automatically after a short time.</li>
         </ul>
       </Section>

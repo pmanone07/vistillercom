@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { isPaywallEnabled } from "@/lib/billing";
+import { paywallActive } from "@/lib/paywall";
 import { membershipIsActive } from "@/lib/membership";
 import { messageFor } from "@/lib/errors";
 import { fromLocalInput, toLocalDate, toLocalTime } from "@/lib/format";
@@ -34,7 +34,7 @@ function fail(error: string): { ok: false; error: string } {
 
 /** Betalingsmur på serveren: sjekkes på nytt her, ikke bare i skjermbildene. */
 async function orgHasAccess(supabase: Awaited<ReturnType<typeof createClient>>, organizationId: string) {
-  if (!isPaywallEnabled) return true;
+  if (!(await paywallActive())) return true;
   const { data } = await supabase
     .from("organizations")
     .select("subscription_status, access_until")

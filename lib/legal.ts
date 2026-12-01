@@ -7,10 +7,10 @@ export const CONTROLLER_NAME = "";
 export const CONTACT_EMAIL = "saassy.dev@gmail.com";
 
 // Oppdater begge språk samtidig når teksten endres.
-export const PRIVACY_UPDATED = "26. november 2026";
-export const PRIVACY_UPDATED_EN = "26 November 2026";
-export const TERMS_UPDATED = "22. november 2026";
-export const TERMS_UPDATED_EN = "22 November 2026";
+export const PRIVACY_UPDATED = "1. desember 2026";
+export const PRIVACY_UPDATED_EN = "1 December 2026";
+export const TERMS_UPDATED = "1. desember 2026";
+export const TERMS_UPDATED_EN = "1 December 2026";
 
 export const deletionMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sletting av ViStiller-konto")}`;
 export const privacyMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Personvern i ViStiller")}`;
