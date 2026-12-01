@@ -63,12 +63,18 @@ export function useNativeStoreStatus(): StoreStatus | null {
   );
 }
 
-let purchases: Promise<PurchasesPlugin> | null = null;
+// VIKTIG: Capacitor-tillegg er Proxy-objekter som svarer på alle egenskaper,
+// også «then». Et tillegg må derfor ALDRI returneres fra en async-funksjon eller
+// legges i et Promise: da tror JavaScript at det er et promise, kaller
+// tillegg.then(...) i appen, og venter for alltid. Vi lagrer det i en vanlig
+// variabel, og venter bare på `ready` (som er Promise<void>).
+let plugin: PurchasesPlugin | null = null;
+let ready: Promise<void> | null = null;
 let currentUser: string | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
-async function load(platform: NativePlatform, orgId: string) {
-  purchases ??= (async () => {
+async function load(platform: NativePlatform, orgId: string): Promise<void> {
+  ready ??= (async () => {
     const apiKey = storePublicKeys[platform];
     if (!apiKey) throw new Error("RevenueCat-nøkkelen mangler");
     const { Purchases, LOG_LEVEL } = await import("@revenuecat/purchases-capacitor");
@@ -89,24 +95,26 @@ async function load(platform: NativePlatform, orgId: string) {
     diag(`configure start platform=${platform} key=${apiKey.slice(0, 5)}… org=${orgId.slice(0, 8)}`);
     await Purchases.configure({ apiKey, appUserID: orgId });
     diag("configure ferdig");
+    plugin = Purchases;
     currentUser = orgId;
-    return Purchases;
   })().catch((err) => {
-    purchases = null;
+    ready = null;
     throw err;
   });
-  const plugin = await purchases;
+  await ready;
   // Organisasjonens id er kunde-id i RevenueCat, så kjøpet hører til organisasjonen.
   if (currentUser !== orgId) {
-    await plugin.logIn({ appUserID: orgId });
+    await plugin!.logIn({ appUserID: orgId });
     currentUser = orgId;
   }
-  return plugin;
 }
 
 /** Kjører `fn` for én organisasjon om gangen (flere organisasjoner kan vises samtidig). */
 export function withStore<T>(platform: NativePlatform, orgId: string, fn: (p: PurchasesPlugin) => Promise<T>): Promise<T> {
-  const run = queue.then(async () => fn(await load(platform, orgId)));
+  const run = queue.then(async () => {
+    await load(platform, orgId);
+    return fn(plugin!);
+  });
   queue = run.catch(() => undefined);
   return run;
 }
