@@ -56,6 +56,8 @@ export function StorePaywall({ organizationId, platform }: { organizationId: str
   const native = useNativeStoreStatus();
   const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [detail, setDetail] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [pending, startTransition] = useTransition();
   const pluginAvailable = native?.pluginAvailable ?? false;
 
@@ -67,15 +69,26 @@ export function StorePaywall({ organizationId, platform }: { organizationId: str
         if (!alive) return;
         setPkg(found);
         setState(found ? "ready" : "unavailable");
+        setDetail(found ? null : "no-package");
       })
       .catch((err) => {
         console.error("[vistiller] offerings", err);
-        if (alive) setState("unavailable");
+        if (!alive) return;
+        setState("unavailable");
+        // Kort feilkode fra RevenueCat/App Store, så det er mulig å feilsøke fra skjermbilde.
+        const e = err as { code?: string | number; message?: string } | null;
+        setDetail([e?.code, e?.message].filter(Boolean).join(" – ").slice(0, 200) || "unknown");
       });
     return () => {
       alive = false;
     };
-  }, [platform, organizationId, pluginAvailable]);
+  }, [platform, organizationId, pluginAvailable, attempt]);
+
+  function retry() {
+    setState("loading");
+    setDetail(null);
+    setAttempt((n) => n + 1);
+  }
 
   async function confirm(kind: "purchase" | "restore") {
     const result = await syncStorePurchase(organizationId);
@@ -124,7 +137,24 @@ export function StorePaywall({ organizationId, platform }: { organizationId: str
 
   // native === null: første tegning, før vi vet om tillegget finnes.
   if (native && !pluginAvailable) return <StoreUnavailable reason="update" />;
-  if (state === "unavailable") return <StoreUnavailable reason="unavailable" />;
+  if (state === "unavailable") {
+    return (
+      <div className="space-y-3">
+        <StoreUnavailable reason="unavailable" />
+        {detail && <p className="text-xs break-words text-muted-foreground">{detail}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={retry} className="h-11">
+            <RotateCcw /> {t.retry}
+          </Button>
+          <Button variant="ghost" onClick={restorePurchases} disabled={pending} className="h-11">
+            {pending && <Loader2 className="animate-spin" />}
+            {t.restore}
+          </Button>
+        </div>
+        <LegalLinks />
+      </div>
+    );
+  }
 
   const product = pkg?.product;
   return (

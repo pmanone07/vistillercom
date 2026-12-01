@@ -65,9 +65,29 @@ export function withStore<T>(platform: NativePlatform, orgId: string, fn: (p: Pu
   return run;
 }
 
+/** Avviser hvis `promise` ikke er ferdig innen `ms` (App Store kan bli hengende). */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 /** Årspakken i RevenueCat-tilbudet («offering») som er satt som Current. */
 export async function getAnnualPackage(platform: NativePlatform, orgId: string): Promise<PurchasesPackage | null> {
-  const offerings = await withStore(platform, orgId, (p) => p.getOfferings());
+  const offerings = await withTimeout(
+    withStore(platform, orgId, (p) => p.getOfferings()),
+    20_000,
+  );
   const current = offerings.current;
   return current?.annual ?? current?.availablePackages[0] ?? null;
 }
